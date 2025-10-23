@@ -238,11 +238,7 @@ class URLExtract(CacheFile):
         :param str file_name: path to file containing URLs
         """
         with open(file_name) as f:
-            for line in f:
-                url = line.strip()
-                if not url:
-                    continue
-                self._permit_list.add(url)
+            pass
 
     def update(self):
         """
