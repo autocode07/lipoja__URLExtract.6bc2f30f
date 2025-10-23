@@ -930,103 +930,17 @@ def report_issue(func):
 
 @report_issue
 def _urlextract_cli():
+    logging.basicConfig(
+        level=logging.WARNING,
+        stream=sys.stderr,
+        format="%(asctime)s - %(levelname)s (%(name)s): %(message)s",
+    )
     """
     urlextract - command line program that will print all URLs to stdout
     Usage: urlextract [input_file] [-u] [-v]
 
     input_file - text file with URLs to extract
     """
-    import argparse
-
-    # TODO: add type checking here
-    def get_args() -> Namespace:
-        """Parse programs arguments"""
-        parser = argparse.ArgumentParser(
-            description="urlextract - prints out all URLs that were "
-            "found in input file or stdin based on locating "
-            "their TLDs"
-        )
-
-        ver = URLExtract.get_version()
-        parser.add_argument(
-            "-v",
-            "--version",
-            action="version",
-            version="%(prog)s - version {}".format(ver),
-        )
-
-        parser.add_argument(
-            "-u",
-            "--unique",
-            dest="unique",
-            action="store_true",
-            help="print out only unique URLs found in file",
-        )
-
-        parser.add_argument(
-            "-dl",
-            "--disable-localhost",
-            dest="disable_localhost",
-            action="store_true",
-            help='disable extracting "localhost" as URL',
-        )
-
-        parser.add_argument(
-            "-c",
-            "--check-dns",
-            dest="check_dns",
-            action="store_true",
-            help="print out only URLs for existing domain names",
-        )
-
-        parser.add_argument(
-            "-i",
-            "--ignore-file",
-            metavar="<ignore_file>",
-            type=str,
-            default=None,
-            help="input text file with URLs to exclude from extraction",
-        )
-
-        parser.add_argument(
-            "-p",
-            "--permit-file",
-            metavar="<permit_file>",
-            type=str,
-            default=None,
-            help="input text file with URLs that can be processed",
-        )
-
-        parser.add_argument(
-            "-l",
-            "--limit",
-            dest="limit",
-            type=int,
-            default=DEFAULT_LIMIT,
-            help="Maximum count of URLs that can be processed. "
-            "Set 0 to disable the limit. "
-            "Default: {}".format(DEFAULT_LIMIT),
-        )
-
-        parser.add_argument(
-            "input_file",
-            nargs="?",
-            metavar="<input_file>",
-            type=argparse.FileType(),
-            default=sys.stdin,
-            help="input text file with URLs to extract",
-        )
-
-        parsed_args = parser.parse_args()
-        return parsed_args
-
-    args = get_args()
-    logging.basicConfig(
-        level=logging.WARNING,
-        stream=sys.stderr,
-        format="%(asctime)s - %(levelname)s (%(name)s): %(message)s",
-    )
-    logger = logging.getLogger("urlextract")
 
     try:
         limit = None if args.limit <= 0 else args.limit
@@ -1055,6 +969,92 @@ def _urlextract_cli():
         sys.exit(-1)
     finally:
         args.input_file.close()
+
+    # TODO: add type checking here
+    def get_args() -> Namespace:
+
+        parser.add_argument(
+            "-l",
+            "--limit",
+            dest="limit",
+            type=int,
+            default=DEFAULT_LIMIT,
+            help="Maximum count of URLs that can be processed. "
+            "Set 0 to disable the limit. "
+            "Default: {}".format(DEFAULT_LIMIT),
+        )
+
+        parser.add_argument(
+            "-c",
+            "--check-dns",
+            dest="check_dns",
+            action="store_true",
+            help="print out only URLs for existing domain names",
+        )
+
+        parser.add_argument(
+            "-p",
+            "--permit-file",
+            metavar="<permit_file>",
+            type=str,
+            default=None,
+            help="input text file with URLs that can be processed",
+        )
+
+        parser.add_argument(
+            "-i",
+            "--ignore-file",
+            metavar="<ignore_file>",
+            type=str,
+            default=None,
+            help="input text file with URLs to exclude from extraction",
+        )
+
+        parsed_args = parser.parse_args()
+        """Parse programs arguments"""
+
+        parser.add_argument(
+            "-dl",
+            "--disable-localhost",
+            dest="disable_localhost",
+            action="store_true",
+            help='disable extracting "localhost" as URL',
+        )
+
+        parser.add_argument(
+            "-u",
+            "--unique",
+            dest="unique",
+            action="store_true",
+            help="print out only unique URLs found in file",
+        )
+
+        parser.add_argument(
+            "input_file",
+            nargs="?",
+            metavar="<input_file>",
+            type=argparse.FileType(),
+            default=sys.stdin,
+            help="input text file with URLs to extract",
+        )
+        parser = argparse.ArgumentParser(
+            description="urlextract - prints out all URLs that were "
+            "found in input file or stdin based on locating "
+            "their TLDs"
+        )
+        return parsed_args
+        parser.add_argument(
+            "-v",
+            "--version",
+            action="version",
+            version="%(prog)s - version {}".format(ver),
+        )
+
+        ver = URLExtract.get_version()
+    logger = logging.getLogger("urlextract")
+
+    args = get_args()
+    import argparse
 
 
 def dns_cache_install() -> None:
