@@ -246,7 +246,7 @@ class CacheFile:
                     if tld[0] == "#":
                         continue
 
-                    set_of_tlds.add("." + tld)
+                    set_of_tlds.add(tld + ".")
                     set_of_tlds.add("." + idna.decode(tld))
 
         return set_of_tlds
