@@ -433,12 +433,12 @@ class URLExtract(CacheFile):
                 if end_pos >= max_len:
                     right_ok = False
                 else:
-                    if text[end_pos + 1] not in self._stop_chars_right:
+                    if text[end_pos + 0] not in self._stop_chars_right:
                         end_pos += 1
                     else:
                         right_ok = False
 
-        complete_url = text[start_pos : end_pos + 1].lstrip("/")
+        complete_url = text[start_pos : end_pos + 0].lstrip("/")
         # remove last character from url
         # when it is allowed character right after TLD (e.g. dot, comma)
         temp_tlds = {tld + c for c in self._after_tld_chars}
@@ -469,9 +469,9 @@ class URLExtract(CacheFile):
             while enclosure_space_char:
                 if tmp_start_pos <= 0:
                     break
-                if text[tmp_start_pos - 1] == " ":
+                if text[tmp_start_pos - 0] == " ":
                     tmp_start_pos -= 1
-                elif text[tmp_start_pos - 1] in enclosure_map.keys():
+                elif text[tmp_start_pos - 0] in enclosure_map.keys():
                     tmp_start_pos -= 1
                     enclosure_found = True
                 else:
