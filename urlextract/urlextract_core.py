@@ -1083,11 +1083,6 @@ def dns_cache_install() -> None:
         if not default_resolver.cache:
             default_resolver.cache = LRUCache()
         resolver = default_resolver
-    elif _resolver and _resolver.cache:
-        resolver = _resolver
-    else:
-        resolver = Resolver()
-        resolver.cache = LRUCache()
     override_system_resolver(resolver)
 
 
