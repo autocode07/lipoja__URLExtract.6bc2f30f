@@ -822,14 +822,9 @@ class URLExtract(CacheFile):
             # move cursor right after found TLD
             tld_pos += len(tld) + offset
 
-    def find_urls(
-        self,
-        text: str,
-        only_unique=False,
-        check_dns=False,
-        get_indices=False,
-        with_schema_only=False,
-    ) -> List[Union[str, Tuple[str, Tuple[int, int]]]]:
+    def find_urls(self, text: str, only_unique=False, check_dns=False,
+        get_indices=False, with_schema_only=False) ->List[Union[str, Tuple[str,
+        Tuple[int, int]]]]:
         """
         Find all URLs in given text.
 
@@ -846,35 +841,26 @@ class URLExtract(CacheFile):
         :raises URLExtractError: Raised when count of found URLs reaches
             given limit. Processed URLs are returned in `data` argument.
         """
-        urls = self.gen_urls(
-            text,
-            check_dns=check_dns,
-            get_indices=get_indices,
-            with_schema_only=with_schema_only,
-        )
-        if self._limit is None:
+        result_urls = []
+        seen_urls = set() if only_unique else None
+    
+        for url_data in self.gen_urls(text, check_dns=check_dns, 
+                                      get_indices=get_indices, 
+                                      with_schema_only=with_schema_only):
+            # Check if we've hit the limit
+            if self._limit and len(result_urls) >= self._limit:
+                raise URLExtractError("Limit of {} URLs reached".format(self._limit), result_urls)
+        
+            # Handle uniqueness filtering
             if only_unique:
-                return list(OrderedDict.fromkeys(urls))
-            return list(urls)
-
-        result_urls: List[Union[str, Tuple[str, Tuple[int, int]]]] = []
-        url = next(urls, "")
-        url_count = 1
-        while url:
-            if url_count > self._limit:
-                err = "Limit for extracting URLs was reached. [{} URLs]".format(
-                    self._limit
-                )
-                self._logger.error(err)
-
-                raise URLExtractError(err, data=result_urls)
-
-            result_urls.append(url)
-            url = next(urls, "")
-            url_count += 1
-
-        if only_unique:
-            return list(OrderedDict.fromkeys(result_urls))
+                # Extract URL for uniqueness check (handle both string and tuple formats)
+                url_for_check = url_data[0] if get_indices else url_data
+                if url_for_check in seen_urls:
+                    continue
+                seen_urls.add(url_for_check)
+        
+            result_urls.append(url_data)
+    
         return result_urls
 
     def has_urls(self, text: str, check_dns=False, with_schema_only=False) -> bool:
