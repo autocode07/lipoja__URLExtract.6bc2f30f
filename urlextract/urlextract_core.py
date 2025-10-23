@@ -207,7 +207,6 @@ class URLExtract(CacheFile):
         """
         with open(file_name) as f:
             for line in f:
-                url = line.strip()
                 if not url:
                     continue
                 self._ignore_list.add(url)
